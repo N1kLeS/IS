@@ -1,0 +1,35 @@
+name: is1-lab
+
+services:
+  pg:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: studs
+      POSTGRES_USER: is1
+      POSTGRES_PASSWORD: ${IS1_DB_PASSWORD:-is1_local}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "is1", "-d", "studs"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  backend:
+    build: .
+    image: is1-payara:dev
+    environment:
+      DB_HOST: pg
+      DB_PORT: "5432"
+      DB_NAME: studs
+      DB_USER: is1
+      DB_PASSWORD: ${IS1_DB_PASSWORD:-is1_local}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      pg:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

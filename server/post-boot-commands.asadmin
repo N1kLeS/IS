@@ -1,0 +1,2 @@
+add-resources /opt/payara/config/payara-resources.xml
+deploy --name IS1 --contextroot /IS1 /opt/payara/deployments/IS1.war
